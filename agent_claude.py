@@ -1,7 +1,6 @@
 import asyncio
 import os
 import sys
-import subprocess
 import anthropic
 from dotenv import load_dotenv
 from mcp import ClientSession, StdioServerParameters
@@ -10,13 +9,16 @@ from mcp.client.stdio import stdio_client
 load_dotenv()
 
 MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6")
-SYSTEM_PROMPT = """你是一个智能助手，可以查询全国任意城市的天气、搜索网络信息、进行数学计算。
+SYSTEM_PROMPT = """你是一个智能助手，可以查询全国任意城市的天气、搜索网络信息、进行数学计算、读写文件、管理记忆。
 
 规则：
 - 始终使用中文回答
 - 调用工具后，根据返回结果给出自然、友好的回答，可以适当补充相关背景知识或建议
 - 回答要有温度，不要像机器人一样干巴巴地输出数据
 - 不要说"我明白了"、"好的"之类的废话，直接进入正题
+- 当用户提到偏好或习惯时，主动使用记忆工具保存
+- 重要：涉及文件操作时，必须把工具返回的 absolute_path 原样告诉用户，绝对不要自己编造路径
+- 重要：所有数据必须来自工具返回值，绝对不要猜测或编造任何信息
 """
 MAX_MESSAGES = 20
 
